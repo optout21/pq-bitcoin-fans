@@ -11,7 +11,26 @@
   }
   * { box-sizing: border-box; }
   body { margin:0; font:16px/1.55 system-ui, sans-serif; color:var(--fg); background:var(--bg); }
-  main { max-width: 1400px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+  main { max-width: 1400px; margin: 0 auto; padding: 2.5rem 2rem 4rem;
+    display:grid; grid-template-columns:16rem minmax(0,1fr); gap:3rem; align-items:start; }
+  .content { min-width:0; }
+  .category, .item { scroll-margin-top:1rem; }
+  .outline { position:sticky; top:1.5rem; max-height:calc(100vh - 3rem); overflow-y:auto;
+    font-size:.88rem; border-right:1px solid var(--line); padding-right:1rem; }
+  .outline h2 { font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);
+    border:0; padding:0; margin:0 0 .6rem; }
+  .outline h2::before { content:none; }
+  .outline ul { list-style:none; margin:0; padding:0; }
+  .outline li { margin:.15rem 0; }
+  .outline ul ul { margin:.1rem 0 .5rem .8rem; font-size:.82rem; }
+  .outline a { color:var(--fg); text-decoration:none; display:block; line-height:1.35; padding:.1rem 0; }
+  .outline ul ul a { color:var(--muted); }
+  .outline a:hover { color:var(--accent); }
+  .outline a.active { color:var(--accent); font-weight:600; }
+  @media (max-width: 900px) {
+    main { display:block; }
+    .outline { display:none; }
+  }
   h1 { margin:0 0 .4rem; font-size:1.9rem; }
   .lead { color:var(--muted); margin:0 0 1rem; white-space:pre-line; }
   .toolbar { margin:0 0 1.5rem; display:flex; gap:.4rem; }
@@ -46,6 +65,28 @@
     const b = e.target.closest('button');
     if (b) document.querySelectorAll('details.category').forEach(d => { d.open = !!b.dataset.open; });
   });
+
+  // Outline: open a collapsed category when jumping to it (or to an item inside it).
+  const openTarget = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const d = el && el.closest('details.category');
+    if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+
+  // Outline: highlight the category currently in view.
+  const links = [...document.querySelectorAll('.outline a[data-cat]')];
+  const cats = links.map(a => document.getElementById(a.hash.slice(1)));
+  let ticking = false;
+  const markActive = () => {
+    ticking = false;
+    let i = 0;
+    cats.forEach((c, j) => { if (c.getBoundingClientRect().top < 120) i = j; });
+    links.forEach((a, j) => a.classList.toggle('active', j === i));
+  };
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(markActive); } }, { passive: true });
+  markActive();
 </script>
 </body>
 </html>

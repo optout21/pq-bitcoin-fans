@@ -56,6 +56,15 @@ const children = (n, k) => n.children.filter(c => c.key === k);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const linkify = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
 const linkLabel = url => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
+// URL-safe, unique id for anchors; `used` tracks ids already taken on the page.
+const slugify = (s, used) => {
+  const base = String(s).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '')
+    .trim().replace(/[\s_-]+/g, '-').replace(/^-|-$/g, '') || 'section';
+  let id = base, n = 2;
+  while (used.has(id)) id = `${base}-${n++}`;
+  used.add(id);
+  return id;
+};
 const bipLabel = url => {
   const n = url.match(/pull\/(\d+)/) || url.match(/bip-0*(\d+)/);
   return n ? (url.includes('/pull/') ? `BIPs PR #${n[1]}` : `BIP ${n[1]}`) : url;
@@ -68,6 +77,9 @@ function render(root, builtAt) {
   const desc = child(root, 'desc');
   const cats = child(root, 'categories');
   const out = [];
+  const toc = [];
+  const used = new Set();
+  out.push(`<div class="content">`);
   out.push(`<h1>Post-Quantum Bitcoin Directory</h1>`);
   if (desc) out.push(`<p class="lead">${linkify(desc.value)}</p>`);
   out.push(`<div class="toolbar">` +
@@ -78,7 +90,10 @@ function render(root, builtAt) {
     const name = child(cat, 'name'), cdesc = child(cat, 'desc'), items = child(cat, 'items');
     const list = items ? children(items, 'item') : [];
     // Name and desc stay visible in the summary; only the items collapse.
-    out.push(`<details class="category" open><summary><h2>${esc(name ? name.value : 'Untitled')}</h2>`);
+    const catName = name ? name.value : 'Untitled';
+    const catId = slugify(catName, used);
+    const tocItems = [];
+    out.push(`<details class="category" id="${catId}" open><summary><h2>${esc(catName)}</h2>`);
     if (cdesc) out.push(`<p class="cat-desc">${linkify(cdesc.value)}</p>`);
     out.push(`</summary>`);
     if (!list.length) out.push(`<p class="empty">No items yet.</p>`);
@@ -92,7 +107,10 @@ function render(root, builtAt) {
           return children(b, 'link').map(l => ({ url: l.value, label: num ? `BIP-${num}` : bipLabel(l.value), bip: true }));
         }),
       ];
-      let h = `<div class="item"><h3>${esc(iname ? iname.value : 'Untitled')}</h3>`;
+      const itemName = iname ? iname.value : 'Untitled';
+      const itemId = slugify(itemName, used);
+      tocItems.push(`<li><a href="#${itemId}">${esc(itemName)}</a></li>`);
+      let h = `<div class="item" id="${itemId}"><h3>${esc(itemName)}</h3>`;
       if (idesc) h += `<p>${linkify(idesc.value)}</p>`;
       if (links.length) h += `<div class="bips">` +
         links.map(l => `<a${l.bip ? ' class="bip"' : ''} href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('') +
@@ -101,9 +119,14 @@ function render(root, builtAt) {
       out.push(h);
     }
     out.push(`</details>`);
+    toc.push(`<li><a href="#${catId}" data-cat>${esc(catName)}</a>` +
+      (tocItems.length ? `<ul>${tocItems.join('')}</ul>` : '') + `</li>`);
   }
   out.push(`<footer>Data: <a href="${REPO_URL}" target="_blank" rel="noopener">pq-bitcoin-directory</a>` +
     ` · built ${esc(builtAt)}</footer>`);
+  out.push(`</div>`);
+  // Outline first, so it is the left column.
+  out.unshift(`<nav class="outline" aria-label="Outline"><h2>Contents</h2><ul>${toc.join('')}</ul></nav>`);
   return out.join('\n');
 }
 
