@@ -56,13 +56,14 @@
 </style>
 </head>
 <body>
-<main>
+<main data-live-url="{{LIVE_URL}}" data-fingerprint="{{DATA_FINGERPRINT}}">
 <!--CONTENT-->
 </main>
 <script>
   // Expand / collapse all categories.
-  document.querySelector('.toolbar').addEventListener('click', e => {
-    const b = e.target.closest('button');
+  // Delegated, so it keeps working when live.mjs replaces the content.
+  document.querySelector('main').addEventListener('click', e => {
+    const b = e.target.closest('.toolbar button');
     if (b) document.querySelectorAll('details.category').forEach(d => { d.open = !!b.dataset.open; });
   });
 
@@ -76,9 +77,7 @@
   openTarget();
 
   // Outline: highlight the category currently in view.
-  const links = [...document.querySelectorAll('.outline a[data-cat]')];
-  const cats = links.map(a => document.getElementById(a.hash.slice(1)));
-  let ticking = false;
+  let links = [], cats = [], ticking = false;
   const markActive = () => {
     ticking = false;
     let i = 0;
@@ -86,7 +85,14 @@
     links.forEach((a, j) => a.classList.toggle('active', j === i));
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(markActive); } }, { passive: true });
-  markActive();
+  const initOutline = () => {
+    links = [...document.querySelectorAll('.outline a[data-cat]')];
+    cats = links.map(a => document.getElementById(a.hash.slice(1)));
+    markActive();
+  };
+  initOutline();
+  document.addEventListener('directory-updated', initOutline);
 </script>
+<script type="module" src="live.mjs"></script>
 </body>
 </html>
