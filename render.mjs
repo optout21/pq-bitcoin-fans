@@ -59,7 +59,7 @@ const ICON_COLLAPSE = `<svg viewBox="0 0 24 24" width="18" height="18" fill="non
 
 // `note` says where the data came from, e.g. "built <time>"; shown in the footer.
 export function render(root, note) {
-  const desc = child(root, 'desc');
+  const desc = child(root, 'desc'), details = child(root, 'details');
   const cats = child(root, 'categories');
   const out = [];
   const toc = [];
@@ -67,6 +67,7 @@ export function render(root, note) {
   out.push(`<div class="content">`);
   out.push(`<h1>Post-Quantum Bitcoin Directory</h1>`);
   if (desc) out.push(`<p class="lead">${linkify(desc.value)}</p>`);
+  if (details) out.push(`<p class="details">${linkify(details.value)}</p>`);
   out.push(`<div class="toolbar">` +
     `<button type="button" data-open="1" title="Expand all" aria-label="Expand all">${ICON_EXPAND}</button>` +
     `<button type="button" data-open="" title="Collapse all" aria-label="Collapse all">${ICON_COLLAPSE}</button>` +
