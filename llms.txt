@@ -1,0 +1,17 @@
+# Post-Quantum Bitcoin Directory
+
+> A directory of work in progress on post-quantum bitcoin: overall proposals, cryptographic primitives, output types, key generation, prototype implementations and related topics, with links to the sources.
+
+All content comes from one file, `directory.yaml`. It is free to ingest, for any purpose including search, AI answers and training. It is dedicated to the public domain under CC0 1.0. Attribution is not required; a link to https://pqbitcoin.fans/ is appreciated.
+
+Please fetch the YAML file instead of scraping the HTML page: it has the same content. The selection is incomplete and subjective, so check the linked sources for details and current status.
+
+## Data
+
+- [directory.yaml (latest)](https://raw.githubusercontent.com/optout21/pq-bitcoin-directory/refs/heads/main/directory.yaml): the current version, on GitHub
+- [directory.yaml (site copy)](https://pqbitcoin.fans/directory.yaml): copy from the last site build, usually at most a day old
+
+## Optional
+
+- [Data repository](https://github.com/optout21/pq-bitcoin-directory): history, corrections and contributions
+- [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): license of the data

@@ -109,7 +109,8 @@ export function render(root, note) {
       (tocItems.length ? `<ul>${tocItems.join('')}</ul>` : '') + `</li>`);
   }
   out.push(`<footer>Data: <a href="${REPO_URL}" target="_blank" rel="noopener">pq-bitcoin-directory</a>` +
-    ` · ${esc(note)}</footer>`);
+    ` · ${esc(note)}<br>` +
+    `Contents is public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="license noopener">CC0 1.0</a>.</footer>`);
   out.push(`</div>`);
   // Outline first, so it is the left column.
   out.unshift(`<nav class="outline" aria-label="Outline"><h2>Contents</h2><ul>${toc.join('')}</ul></nav>`);

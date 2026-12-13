@@ -44,6 +44,6 @@ const html = template
 
 await mkdir(outDir, { recursive: true });
 await writeFile(join(outDir, 'index.html'), html);
-for (const f of ['render.mjs', 'live.mjs']) await copyFile(join(here, f), join(outDir, f));
+for (const f of ['render.mjs', 'live.mjs', 'robots.txt', 'llms.txt']) await copyFile(join(here, f), join(outDir, f));
 await writeFile(join(outDir, 'directory.yaml'), yaml); // raw data alongside, for reference
 console.log(`Built ${join(outDir, 'index.html')} from ${source}`);

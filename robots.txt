@@ -1,0 +1,8 @@
+# All crawlers and AI agents are welcome.
+# The content is public domain (CC0 1.0). The simplest way to get all of it is
+# the single data file: https://pqbitcoin.fans/directory.yaml
+# Guide for agents: https://pqbitcoin.fans/llms.txt
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
