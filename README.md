@@ -14,7 +14,7 @@ built-in data, the content is updated in place. If the fetch fails or the data i
 - `build.mjs`: fetches the YAML, parses it and writes `dist/index.html` (plus the browser modules, `robots.txt`, `llms.txt` and a copy of `directory.yaml`). It needs Node 18 or later and has no dependencies.
 - `render.mjs`: the parser and HTML renderer, shared by the build and the browser.
 - `live.mjs`: the update in the browser when the page is opened.
-- `template.html`: the page layout and styles. The rendered content goes in at `<!--CONTENT-->`.
+- `template.html`: the page layout and styles, including the light/dark switch (dark by default, saved in the browser). The rendered content goes in at `<!--CONTENT-->`.
 - `robots.txt`, `llms.txt`: access rules and a guide for crawlers and AI agents. Everything is allowed, and they are pointed to `directory.yaml`.
 - `.github/workflows/pages.yml`: builds and deploys to GitHub Pages.
 
