@@ -112,8 +112,9 @@ export function render(root, note) {
     ` · ${esc(note)}<br>` +
     `Contents is public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="license noopener">CC0 1.0</a>.</footer>`);
   out.push(`</div>`);
-  // Outline first, so it is the left column.
-  out.unshift(`<nav class="outline" aria-label="Outline"><h2>Contents</h2><ul>${toc.join('')}</ul></nav>`);
+  // Sidebar first, so it is the left column. Only the outline in it scrolls.
+  out.unshift(`<div class="sidebar"><header class="site-name"><a href="./">pqbitcoin.fans</a></header>` +
+    `<nav class="outline" aria-label="Outline"><h2>Contents</h2><ul>${toc.join('')}</ul></nav></div>`);
   return out.join('\n');
 }
 
