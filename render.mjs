@@ -67,7 +67,9 @@ export function render(root, note) {
   out.push(`<div class="content">`);
   out.push(`<h1>Post-Quantum Bitcoin Directory</h1>`);
   if (desc) out.push(`<p class="lead">${linkify(desc.value)}</p>`);
-  if (details) out.push(`<p class="details">${linkify(details.value)}</p>`);
+  // Open by default; the summary line stays visible when collapsed.
+  if (details) out.push(`<details class="about" id="about" open><summary>More details</summary>` +
+    `<p class="details">${linkify(details.value)}</p></details>`);
   out.push(`<div class="toolbar">` +
     `<button type="button" data-open="1" title="Expand all" aria-label="Expand all">${ICON_EXPAND}</button>` +
     `<button type="button" data-open="" title="Collapse all" aria-label="Collapse all">${ICON_COLLAPSE}</button>` +
