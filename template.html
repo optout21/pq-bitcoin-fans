@@ -110,6 +110,33 @@
     if (b) document.querySelectorAll('details.category').forEach(d => { d.open = !!b.dataset.open; });
   });
 
+  // Collapsed sections (categories and "More details") are saved in the browser, by id.
+  // Everything is open by default, so only the ids of closed ones are stored.
+  const COLLAPSED_KEY = 'collapsed';
+  const loadCollapsed = () => {
+    try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || []); } catch { return new Set(); }
+  };
+  const restoreCollapsed = () => {
+    for (const id of loadCollapsed()) {
+      const d = document.getElementById(id);
+      if (d && d.matches('details')) d.open = false;
+    }
+  };
+  restoreCollapsed();
+  // 'toggle' does not bubble, so listen in the capture phase. It also fires for
+  // changes made by script (expand / collapse all, live update), so those are saved too.
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (!d.matches || !d.matches('details[id]')) return;
+    const collapsed = loadCollapsed();
+    // Also fires for sections that are open when the page loads: save only real changes.
+    if (collapsed.has(d.id) !== d.open) return;
+    if (d.open) collapsed.delete(d.id); else collapsed.add(d.id);
+    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed])); } catch {}
+  }, true);
+  // A category that is new in the live data may have been collapsed on an earlier visit.
+  document.addEventListener('directory-updated', restoreCollapsed);
+
   // Outline: open a collapsed category when jumping to it (or to an item inside it).
   const openTarget = () => {
     const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
