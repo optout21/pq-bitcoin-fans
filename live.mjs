@@ -6,8 +6,8 @@ import { parse, render, isValid, fingerprint, timestamp } from './render.mjs';
 const main = document.querySelector('main');
 
 function update(root) {
-  // Remember what the reader has collapsed, and where they are on the page.
-  const collapsed = [...main.querySelectorAll('details.category:not([open])')].map(d => d.id);
+  // Remember what the reader has opened or collapsed, and where they are on the page.
+  const openState = [...main.querySelectorAll('details[id]')].map(d => [d.id, d.open]);
   const anchor = scrollY > 0 &&
     [...main.querySelectorAll('.category, .item')].filter(e => e.getClientRects().length)
       .map(e => ({ id: e.id, top: e.getBoundingClientRect().top })).find(a => a.top >= 0);
@@ -18,9 +18,9 @@ function update(root) {
 
   main.innerHTML = render(root, `updated from GitHub ${timestamp()}`);
 
-  for (const id of collapsed) {
+  for (const [id, open] of openState) {
     const d = document.getElementById(id);
-    if (d) d.open = false;
+    if (d) d.open = open;
   }
   main.querySelector('.outline').scrollTop = outlineScroll;
   const el = anchor && document.getElementById(anchor.id);
